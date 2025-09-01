@@ -587,6 +587,9 @@ local report_creation_result = function(file_path, on_finish_fn)
         if success and (result == nil or result.status == 0) and h.file_exists(file_path) then
             msg.info(string.format("Created file: %s", file_path))
             success = true
+            if self.config.upload_files then
+                require('ankiconnect').store_file(file_path)
+            end
         else
             msg.error(string.format("Couldn't create file: %s", file_path))
             success = false

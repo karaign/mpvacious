@@ -6,8 +6,10 @@ AnkiConnect requests
 ]]
 
 local utils = require('mp.utils')
+local mp = require('mp')
 local msg = require('mp.msg')
 local h = require('helpers')
+local base64 = require('utils.base64')
 local self = {}
 
 self.execute = function(request, completion_fn)
@@ -55,6 +57,10 @@ self.get_media_dir_path = function()
     -- Ask AnkiConnect where to store media files.
     -- If AnkiConnect isn't running, returns nil.
 
+    if self.config.upload_files then
+        return mp.command_native({"expand-path", "~~cache/"})
+    end
+
     local ret = self.execute({
         action = "getMediaDirPath",
         version = 6,
@@ -86,6 +92,33 @@ self.create_deck = function(deck_name)
         end
     end
     self.execute(args, result_notify)
+end
+
+self.store_file = function(file_path)
+    -- read the contents of the file and encode it in base64
+    local _, filename = utils.split_path(file_path)
+    local file = io.open(file_path, "rb")
+    local data = base64.enc(file:read("*a"))
+    file:close()
+
+    local args = {
+        action = "storeMediaFile",
+        version = 6,
+        params = {
+            filename = filename,
+            data = data,
+        }
+    }
+
+    local ret = self.execute(args)
+    local _, error = self.parse_result(ret)
+    if not error then
+        msg.info(string.format("File stored: '%s'.", filename))
+        return true
+    else
+        msg.error(string.format("Couldn't store file '%s': %s", filename, error))
+        return false
+    end
 end
 
 self.add_note = function(note_fields, tag, gui)

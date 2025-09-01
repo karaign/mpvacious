@@ -160,6 +160,7 @@ local config = {
     disable_gui_browse = false, -- Lets you disable anki browser manipulation by mpvacious.
     ankiconnect_url = '127.0.0.1:8765',
     ankiconnect_api_key = '',
+    upload_files = false, -- Upload image and audio files to anki as base64 after creation
 
     -- Note tagging
     -- The tag(s) added to new notes. Spaces separate multiple tags.
